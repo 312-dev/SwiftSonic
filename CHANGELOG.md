@@ -7,7 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased] — 312-dev fork, branch `vamp/perf`
+## [Unreleased] — 312-dev fork, branch `vamp/main`
+
+### Added
+
+- **Navidrome playlist flags.** `Playlist` and `PlaylistWithSongs` decode Navidrome's `readonly` (as `isReadOnly`) and `validUntil`, which Navidrome sends only for smart playlists. Both are `nil` on servers that omit them; the public initialisers take them as trailing defaulted arguments, so existing calls compile unchanged.
+- **Navidrome native playlist API.** `NavidromeNativePlaylistAPI` (create, get, update, track count, delete over `/api/playlist`) and the `NavidromeCriteria` wire model for smart playlist rules, which keeps rules it does not model as raw JSON so they round-trip unchanged.
 
 ### Fixed
 

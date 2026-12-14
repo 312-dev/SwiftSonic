@@ -307,3 +307,63 @@ struct PlaylistWithSongsPublicInitTests {
         #expect(p.entry?[0].id == "101")
     }
 }
+
+// MARK: - Navidrome playlist flags
+
+@Suite("Navidrome readonly and validUntil")
+struct NavidromePlaylistFlagsTests {
+
+    /// Shape of a Navidrome 0.65 `getPlaylists` answer for user `admin`: an own playlist,
+    /// another user's public one, and a smart playlist.
+    static let listing = """
+    {"subsonic-response":{"status":"ok","version":"1.16.1","type":"navidrome","playlists":{"playlist":[
+      {"id":"own","name":"Mine","songCount":1,"duration":10,"public":false,"owner":"admin",
+       "created":"2026-12-01T10:00:00Z","changed":"2026-12-01T10:00:00Z","readonly":false},
+      {"id":"bob","name":"Bob's","songCount":1,"duration":10,"public":true,"owner":"bob",
+       "created":"2026-12-01T10:00:00Z","changed":"2026-12-01T10:00:00Z","readonly":true},
+      {"id":"smart","name":"Recent","songCount":3,"duration":30,"public":false,"owner":"admin",
+       "created":"2026-12-01T10:00:00Z","changed":"2026-12-01T10:00:00Z","readonly":true,
+       "validUntil":"2026-12-13T18:30:05.123456Z"}
+    ]}}}
+    """.data(using: .utf8)!
+
+    @Test("getPlaylists decodes readonly and validUntil per playlist")
+    func listingFlags() async throws {
+        let mock = MockHTTPTransport()
+        mock.enqueue(Self.listing)
+        let client = SwiftSonicClient(configuration: .test, transport: mock)
+        let playlists = try await client.getPlaylists()
+
+        #expect(playlists.map(\.isReadOnly) == [false, true, true])
+        #expect(playlists[0].validUntil == nil)
+        #expect(playlists[1].validUntil == nil)
+        let validUntil = try #require(playlists[2].validUntil)
+        #expect(abs(validUntil.timeIntervalSince1970 - 1_797_186_605.123) < 0.001)
+    }
+
+    @Test("getPlaylist decodes readonly and validUntil")
+    func detailFlags() async throws {
+        let json = """
+        {"subsonic-response":{"status":"ok","version":"1.16.1","playlist":{
+          "id":"smart","name":"Recent","songCount":0,"duration":0,"owner":"admin",
+          "readonly":true,"validUntil":"2026-12-13T18:30:05Z","entry":[]}}}
+        """.data(using: .utf8)!
+        let mock = MockHTTPTransport()
+        mock.enqueue(json)
+        let client = SwiftSonicClient(configuration: .test, transport: mock)
+        let playlist = try await client.getPlaylist(id: "smart")
+
+        #expect(playlist.isReadOnly == true)
+        #expect(playlist.validUntil == Date(timeIntervalSince1970: 1_797_186_605))
+    }
+
+    @Test("servers that send neither field decode both as nil")
+    func absentFlags() async throws {
+        let mock = MockHTTPTransport()
+        mock.enqueue(fixture: "getPlaylists")
+        let client = SwiftSonicClient(configuration: .test, transport: mock)
+        let playlists = try await client.getPlaylists()
+
+        #expect(playlists.allSatisfy { $0.isReadOnly == nil && $0.validUntil == nil })
+    }
+}

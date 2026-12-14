@@ -24,6 +24,13 @@ public struct Playlist: Decodable, Sendable, Identifiable, Equatable, Hashable {
     public let created: Date?
     public let changed: Date?
     public let coverArt: String?
+    /// Whether the requesting user may not edit this playlist. Navidrome extension (JSON key
+    /// `"readonly"`): true for another user's public playlist and for smart playlists, which the
+    /// server fills from rules. Nil when the server does not send it.
+    public let isReadOnly: Bool?
+    /// When the server next re-evaluates this playlist's rules. Navidrome sends it only for smart
+    /// playlists, so a non-nil value marks one. Nil for ordinary playlists and other servers.
+    public let validUntil: Date?
 
     // MARK: Public initializer
 
@@ -37,7 +44,9 @@ public struct Playlist: Decodable, Sendable, Identifiable, Equatable, Hashable {
         isPublic: Bool? = nil,
         created: Date? = nil,
         changed: Date? = nil,
-        coverArt: String? = nil
+        coverArt: String? = nil,
+        isReadOnly: Bool? = nil,
+        validUntil: Date? = nil
     ) {
         self.id        = id
         self.name      = name
@@ -49,6 +58,8 @@ public struct Playlist: Decodable, Sendable, Identifiable, Equatable, Hashable {
         self.created   = created
         self.changed   = changed
         self.coverArt  = coverArt
+        self.isReadOnly = isReadOnly
+        self.validUntil = validUntil
     }
 
     // MARK: CodingKeys
@@ -57,6 +68,8 @@ public struct Playlist: Decodable, Sendable, Identifiable, Equatable, Hashable {
         case id, name, comment, owner
         case isPublic = "public"
         case songCount, duration, created, changed, coverArt
+        case isReadOnly = "readonly"
+        case validUntil
     }
 
     public static func == (lhs: Playlist, rhs: Playlist) -> Bool { lhs.id == rhs.id }
@@ -78,6 +91,13 @@ public struct PlaylistWithSongs: Decodable, Sendable, Identifiable, Equatable, H
     public let created: Date?
     public let changed: Date?
     public let coverArt: String?
+    /// Whether the requesting user may not edit this playlist. Navidrome extension (JSON key
+    /// `"readonly"`): true for another user's public playlist and for smart playlists, which the
+    /// server fills from rules. Nil when the server does not send it.
+    public let isReadOnly: Bool?
+    /// When the server next re-evaluates this playlist's rules. Navidrome sends it only for smart
+    /// playlists, so a non-nil value marks one. Nil for ordinary playlists and other servers.
+    public let validUntil: Date?
     /// The ordered list of tracks in this playlist.
     public let entry: [Song]?
 
@@ -94,7 +114,9 @@ public struct PlaylistWithSongs: Decodable, Sendable, Identifiable, Equatable, H
         created: Date? = nil,
         changed: Date? = nil,
         coverArt: String? = nil,
-        entry: [Song]? = nil
+        entry: [Song]? = nil,
+        isReadOnly: Bool? = nil,
+        validUntil: Date? = nil
     ) {
         self.id        = id
         self.name      = name
@@ -107,12 +129,16 @@ public struct PlaylistWithSongs: Decodable, Sendable, Identifiable, Equatable, H
         self.changed   = changed
         self.coverArt  = coverArt
         self.entry     = entry
+        self.isReadOnly = isReadOnly
+        self.validUntil = validUntil
     }
 
     enum CodingKeys: String, CodingKey {
         case id, name, comment, owner
         case isPublic = "public"
         case songCount, duration, created, changed, coverArt, entry
+        case isReadOnly = "readonly"
+        case validUntil
     }
 
     public static func == (lhs: PlaylistWithSongs, rhs: PlaylistWithSongs) -> Bool { lhs.id == rhs.id }
