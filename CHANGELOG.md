@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased] — 312-dev fork, branch `vamp/perf`
+
+### Fixed
+
+- **Date decoding no longer dominates large responses.** The response decoder built two `ISO8601DateFormatter`s for every date field; decoding ten 1,000-song `search3` pages took 7.0 s (release build), almost all of it dates. The common `YYYY-MM-DDTHH:MM:SS[.fff](Z|±HH:MM)` shape is now parsed by hand, bit-identical to the formatters' result, and anything else goes to two formatters built once and used under a lock. The same ten pages decode in 0.09 s. Accepted formats are unchanged; `ISO8601DateParsingTests` compares the new parser with the old strategy on fixed samples and a 40,000-string corpus.
+- **`getMusicFolders` decodes Navidrome 0.65's numeric folder id.** `MusicFolder.id` accepts a number as well as a string (`"musicFolder": [{"id": 1, …}]`) and stays a `String`. `MusicFolder` gains a public memberwise initialiser.
+
+---
+
 ## [0.9.1] — 2026-10-22
 
 ### Fixed
