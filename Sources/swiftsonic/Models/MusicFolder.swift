@@ -13,4 +13,25 @@ public struct MusicFolder: Codable, Sendable, Identifiable {
 
     /// The display name of the music folder.
     public let name: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name
+    }
+
+    public init(id: String, name: String?) {
+        self.id = id
+        self.name = name
+    }
+
+    /// Accepts `id` as a string (the Subsonic spec) or a number: Navidrome 0.65
+    /// sends `"musicFolder": [{"id": 1, "name": "Music Library"}]`.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        if let numeric = try? container.decode(Int.self, forKey: .id) {
+            id = String(numeric)
+        } else {
+            id = try container.decode(String.self, forKey: .id)
+        }
+        name = try container.decodeIfPresent(String.self, forKey: .name)
+    }
 }

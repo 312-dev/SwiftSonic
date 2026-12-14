@@ -27,6 +27,23 @@ struct GetMusicFoldersTests {
         let req = try #require(mock.lastRequest)
         #expect(req.url?.path.hasSuffix("/rest/getMusicFolders.view") == true)
     }
+
+    @Test("getMusicFolders decodes Navidrome 0.65's numeric folder id")
+    func decodesNumericFolderId() async throws {
+        // Verbatim from Navidrome 0.65.0 (b2debbb3).
+        let json = """
+        {"subsonic-response":{"status":"ok","version":"1.16.1","type":"navidrome","serverVersion":"0.65.0 (b2debbb3)","openSubsonic":true,"musicFolders":{"musicFolder":[{"id":1,"name":"Music Library"}]}}}
+        """
+        let mock = MockHTTPTransport()
+        mock.enqueue(Data(json.utf8))
+
+        let client = SwiftSonicClient(configuration: .test, transport: mock)
+        let folders = try await client.getMusicFolders()
+
+        #expect(folders.count == 1)
+        #expect(folders[0].id == "1")
+        #expect(folders[0].name == "Music Library")
+    }
 }
 
 // MARK: - getArtists
