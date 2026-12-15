@@ -64,11 +64,19 @@ extension SwiftSonicClient {
     /// }
     /// ```
     ///
-    /// - Parameter id: The song ID (from ``Song/id``).
+    /// Pass `enhanced: true` for the songLyrics extension's version 2 response: word timing in
+    /// ``StructuredLyrics/cueLine``, line ends and ``StructuredLyrics/kind``. Check
+    /// `caps.supports("songLyrics", version: 2)` first; a server without it ignores the parameter.
+    ///
+    /// - Parameters:
+    ///   - id: The song ID (from ``Song/id``).
+    ///   - enhanced: Asks for the version 2 response.
     /// - Returns: A ``LyricsList`` with zero or more ``StructuredLyrics`` sets.
-    public func getLyricsBySongId(id: String) async throws -> LyricsList {
+    public func getLyricsBySongId(id: String, enhanced: Bool = false) async throws -> LyricsList {
+        var params = ["id": id]
+        if enhanced { params["enhanced"] = "true" }
         let envelope: SubsonicEnvelope<LyricsListPayload> =
-            try await performDecode(endpoint: "getLyricsBySongId", params: ["id": id])
+            try await performDecode(endpoint: "getLyricsBySongId", params: params)
         return try unwrapRequired(envelope.payload?.lyricsList, endpoint: "getLyricsBySongId")
     }
 }

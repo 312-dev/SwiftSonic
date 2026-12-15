@@ -99,13 +99,26 @@ public struct StructuredLyrics: Decodable, Sendable, Equatable, Hashable {
     /// Defaults to `0` when absent from the server response.
     public let offset: Int
 
+    /// What these lyrics are: `"main"`, `"translation"` or `"pronunciation"`.
+    ///
+    /// Sent only in the enhanced response (``SwiftSonicClient/getLyricsBySongId(id:enhanced:)``,
+    /// songLyrics extension version 2). `nil` when absent, which means `"main"`.
+    public let kind: String?
+
+    /// Word or syllable timing for the lines, one entry per timed line.
+    ///
+    /// Sent only in the enhanced response, and only for synced lyrics. Empty when absent.
+    public let cueLine: [CueLine]
+
     public init(
         lang: String? = nil,
         synced: Bool,
         line: [Line] = [],
         displayArtist: String? = nil,
         displayTitle: String? = nil,
-        offset: Int = 0
+        offset: Int = 0,
+        kind: String? = nil,
+        cueLine: [CueLine] = []
     ) {
         self.lang          = lang
         self.synced        = synced
@@ -113,10 +126,12 @@ public struct StructuredLyrics: Decodable, Sendable, Equatable, Hashable {
         self.displayArtist = displayArtist
         self.displayTitle  = displayTitle
         self.offset        = offset
+        self.kind          = kind
+        self.cueLine       = cueLine
     }
 
     private enum CodingKeys: String, CodingKey {
-        case lang, synced, line, displayArtist, displayTitle, offset
+        case lang, synced, line, displayArtist, displayTitle, offset, kind, cueLine
     }
 
     public init(from decoder: any Decoder) throws {
@@ -127,6 +142,8 @@ public struct StructuredLyrics: Decodable, Sendable, Equatable, Hashable {
         displayArtist = try container.decodeIfPresent(String.self,   forKey: .displayArtist)
         displayTitle  = try container.decodeIfPresent(String.self,   forKey: .displayTitle)
         offset        = try container.decodeIfPresent(Int.self,      forKey: .offset)  ?? 0
+        kind          = try container.decodeIfPresent(String.self,   forKey: .kind)
+        cueLine       = try container.decodeIfPresent([CueLine].self, forKey: .cueLine) ?? []
     }
 }
 
@@ -144,9 +161,89 @@ public struct Line: Decodable, Sendable, Equatable, Hashable {
     /// Absent for unsynced lyrics — do not treat absence as `0`.
     public let start: Int?
 
-    public init(value: String, start: Int? = nil) {
+    /// End time of this line in milliseconds, when the server knows it exactly.
+    ///
+    /// Sent only in the enhanced response (songLyrics extension version 2).
+    public let end: Int?
+
+    public init(value: String, start: Int? = nil, end: Int? = nil) {
         self.value = value
         self.start = start
+        self.end   = end
+    }
+}
+
+// MARK: - CueLine
+
+/// The timing of the words or syllables of one lyric line (songLyrics extension version 2).
+public struct CueLine: Decodable, Sendable, Equatable, Hashable {
+
+    /// The index in ``StructuredLyrics/line`` of the line this times.
+    public let index: Int
+
+    /// Start time in milliseconds, before ``StructuredLyrics/offset`` is applied.
+    public let start: Int?
+
+    /// End time in milliseconds, when known.
+    public let end: Int?
+
+    /// The text the cues index into. Usually the same as the line's ``Line/value``.
+    public let value: String
+
+    /// The singer of this line, among the lyrics' agents, when the server names one.
+    public let agentId: String?
+
+    /// The timed pieces of ``value``, in order.
+    public let cue: [Cue]
+
+    public init(index: Int, start: Int? = nil, end: Int? = nil, value: String, agentId: String? = nil, cue: [Cue] = []) {
+        self.index   = index
+        self.start   = start
+        self.end     = end
+        self.value   = value
+        self.agentId = agentId
+        self.cue     = cue
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case index, start, end, value, agentId, cue
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        index   = try container.decode(Int.self, forKey: .index)
+        start   = try container.decodeIfPresent(Int.self, forKey: .start)
+        end     = try container.decodeIfPresent(Int.self, forKey: .end)
+        value   = try container.decodeIfPresent(String.self, forKey: .value) ?? ""
+        agentId = try container.decodeIfPresent(String.self, forKey: .agentId)
+        cue     = try container.decodeIfPresent([Cue].self, forKey: .cue) ?? []
+    }
+}
+
+/// One timed word or syllable of a ``CueLine``.
+public struct Cue: Decodable, Sendable, Equatable, Hashable {
+
+    /// Start time in milliseconds, before ``StructuredLyrics/offset`` is applied.
+    public let start: Int
+
+    /// End time in milliseconds, when known.
+    public let end: Int?
+
+    /// The text of the word or syllable.
+    public let value: String
+
+    /// Where the piece starts in the UTF-8 bytes of ``CueLine/value``.
+    public let byteStart: Int?
+
+    /// Where the piece ends (exclusive) in the UTF-8 bytes of ``CueLine/value``.
+    public let byteEnd: Int?
+
+    public init(start: Int, end: Int? = nil, value: String, byteStart: Int? = nil, byteEnd: Int? = nil) {
+        self.start     = start
+        self.end       = end
+        self.value     = value
+        self.byteStart = byteStart
+        self.byteEnd   = byteEnd
     }
 }
 

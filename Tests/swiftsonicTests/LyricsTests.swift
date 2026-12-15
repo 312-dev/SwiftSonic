@@ -92,6 +92,54 @@ struct GetLyricsTests {
 @Suite("getLyricsBySongId")
 struct GetLyricsBySongIdTests {
 
+    @Test("getLyricsBySongId sends enhanced=true only when asked")
+    func sendsEnhanced() async throws {
+        let mock = MockHTTPTransport()
+        mock.enqueue(fixture: "getLyricsBySongId_synced")
+        mock.enqueue(fixture: "getLyricsBySongId_enhanced")
+
+        let client = SwiftSonicClient(configuration: .test, transport: mock)
+        _ = try await client.getLyricsBySongId(id: "song-1")
+        #expect(mock.queryItem(named: "enhanced") == nil)
+        _ = try await client.getLyricsBySongId(id: "song-1", enhanced: true)
+        #expect(mock.queryItem(named: "enhanced") == "true")
+        #expect(mock.queryItem(named: "id") == "song-1")
+    }
+
+    @Test("getLyricsBySongId decodes word timing, line ends and kind from the enhanced response")
+    func decodesCueLines() async throws {
+        let mock = MockHTTPTransport()
+        mock.enqueue(fixture: "getLyricsBySongId_enhanced")
+
+        let client = SwiftSonicClient(configuration: .test, transport: mock)
+        let list = try await client.getLyricsBySongId(id: "song-1", enhanced: true)
+
+        let main = try #require(list.structuredLyrics.first)
+        #expect(main.kind == "main" && main.offset == 100)
+        #expect(main.line[0].end == 2400 && main.line[1].end == nil)
+        #expect(main.cueLine.count == 2)
+        let first = main.cueLine[0]
+        #expect(first.index == 0 && first.start == 1000 && first.end == 2400 && first.agentId == nil)
+        #expect(first.cue.map(\.value) == ["Hello", "world"])
+        #expect(first.cue[1] == Cue(start: 1600, end: 2400, value: "world", byteStart: 6, byteEnd: 11))
+        // Byte offsets count UTF-8 bytes: "Café" is five.
+        #expect(main.cueLine[1].cue[0].byteEnd == 5)
+        #expect(main.cueLine[1].cue[1] == Cue(start: 3500, value: "ok"))
+
+        let translation = try #require(list.structuredLyrics.last)
+        #expect(translation.kind == "translation" && translation.cueLine.isEmpty)
+    }
+
+    @Test("lyrics without word timing decode as before")
+    func plainResponseHasNoCues() async throws {
+        let mock = MockHTTPTransport()
+        mock.enqueue(fixture: "getLyricsBySongId_synced")
+
+        let client = SwiftSonicClient(configuration: .test, transport: mock)
+        let set = try #require(try await client.getLyricsBySongId(id: "song-1").structuredLyrics.first)
+        #expect(set.cueLine.isEmpty && set.kind == nil && set.line.allSatisfy { $0.end == nil })
+    }
+
     @Test("getLyricsBySongId decodes synced lyrics with start times")
     func decodesSyncedLyrics() async throws {
         let mock = MockHTTPTransport()

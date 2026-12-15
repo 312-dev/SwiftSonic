@@ -1,0 +1,50 @@
+{
+  "subsonic-response": {
+    "status": "ok",
+    "version": "1.16.1",
+    "type": "navidrome",
+    "serverVersion": "0.63.0",
+    "openSubsonic": true,
+    "lyricsList": {
+      "structuredLyrics": [
+        {
+          "lang": "en",
+          "synced": true,
+          "kind": "main",
+          "offset": 100,
+          "line": [
+            { "value": "Hello world", "start": 1000, "end": 2400 },
+            { "value": "Café ok", "start": 3000 }
+          ],
+          "cueLine": [
+            {
+              "index": 0,
+              "start": 1000,
+              "end": 2400,
+              "value": "Hello world",
+              "cue": [
+                { "start": 1000, "end": 1500, "value": "Hello", "byteStart": 0, "byteEnd": 5 },
+                { "start": 1600, "end": 2400, "value": "world", "byteStart": 6, "byteEnd": 11 }
+              ]
+            },
+            {
+              "index": 1,
+              "start": 3000,
+              "value": "Café ok",
+              "cue": [
+                { "start": 3000, "value": "Café", "byteStart": 0, "byteEnd": 5 },
+                { "start": 3500, "value": "ok" }
+              ]
+            }
+          ]
+        },
+        {
+          "lang": "fr",
+          "synced": true,
+          "kind": "translation",
+          "line": [ { "value": "Bonjour le monde", "start": 1000 } ]
+        }
+      ]
+    }
+  }
+}

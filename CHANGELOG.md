@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Word timing in lyrics.** `getLyricsBySongId(id:enhanced:)` asks for the songLyrics extension's version 2 response with `enhanced: true`. `StructuredLyrics` decodes `kind` and `cueLine` (`CueLine` with its `Cue` words or syllables, their times and UTF-8 byte ranges), and `Line` decodes `end`. All are absent or empty on servers that do not send them; the new initialiser arguments are trailing and defaulted, so existing calls compile unchanged.
 - **Navidrome playlist flags.** `Playlist` and `PlaylistWithSongs` decode Navidrome's `readonly` (as `isReadOnly`) and `validUntil`, which Navidrome sends only for smart playlists. Both are `nil` on servers that omit them; the public initialisers take them as trailing defaulted arguments, so existing calls compile unchanged.
 - **Navidrome native playlist API.** `NavidromeNativePlaylistAPI` (create, get, update, track count, delete over `/api/playlist`) and the `NavidromeCriteria` wire model for smart playlist rules, which keeps rules it does not model as raw JSON so they round-trip unchanged.
 
