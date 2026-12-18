@@ -31,6 +31,23 @@ public struct Bookmark: Codable, Sendable {
     /// The bookmarked media file.
     public let entry: Song
 
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        position: TimeInterval,
+        username: String,
+        comment: String? = nil,
+        created: Date,
+        changed: Date,
+        entry: Song
+    ) {
+        self.position = position
+        self.username = username
+        self.comment = comment
+        self.created = created
+        self.changed = changed
+        self.entry = entry
+    }
+
     // MARK: - Decodable
 
     private enum CodingKeys: String, CodingKey {

@@ -22,4 +22,19 @@ public struct InternetRadioStation: Codable, Sendable {
 
     /// Cover art identifier (OpenSubsonic servers only).
     public let coverArt: String?
+
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        id: String,
+        name: String,
+        streamUrl: String,
+        homePageUrl: String? = nil,
+        coverArt: String? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.streamUrl = streamUrl
+        self.homePageUrl = homePageUrl
+        self.coverArt = coverArt
+    }
 }

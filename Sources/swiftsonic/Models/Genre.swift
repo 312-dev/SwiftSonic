@@ -24,6 +24,17 @@ public struct Genre: Codable, Sendable {
     ///
     /// Named `value` to match the Subsonic JSON field name.
     public let value: String
+
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        songCount: Int,
+        albumCount: Int,
+        value: String
+    ) {
+        self.songCount = songCount
+        self.albumCount = albumCount
+        self.value = value
+    }
 }
 
 // MARK: - Indexes (getIndexes response)
@@ -47,6 +58,21 @@ public struct Indexes: Codable, Sendable {
 
     /// Top-level files not inside any folder.
     public let child: [Song]?
+
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        lastModified: Int? = nil,
+        ignoredArticles: String? = nil,
+        index: [ArtistIndex]? = nil,
+        shortcut: [IndexArtist]? = nil,
+        child: [Song]? = nil
+    ) {
+        self.lastModified = lastModified
+        self.ignoredArticles = ignoredArticles
+        self.index = index
+        self.shortcut = shortcut
+        self.child = child
+    }
 }
 
 /// A minimal artist reference used in folder-based indexes.
@@ -68,4 +94,21 @@ public struct IndexArtist: Codable, Sendable, Identifiable {
 
     /// Average community rating.
     public let averageRating: Double?
+
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        id: String,
+        name: String,
+        coverArt: String? = nil,
+        starred: Date? = nil,
+        userRating: Int? = nil,
+        averageRating: Double? = nil
+    ) {
+        self.id = id
+        self.name = name
+        self.coverArt = coverArt
+        self.starred = starred
+        self.userRating = userRating
+        self.averageRating = averageRating
+    }
 }

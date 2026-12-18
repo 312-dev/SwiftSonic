@@ -32,6 +32,23 @@ public struct SavedPlayQueue: Codable, Sendable {
     /// The client name that last saved the queue (e.g. "Navidrome", "DSub").
     public let changedBy: String
 
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        entry: [Song] = [],
+        current: String? = nil,
+        position: TimeInterval? = nil,
+        username: String,
+        changed: Date,
+        changedBy: String
+    ) {
+        self.entry = entry
+        self.current = current
+        self.position = position
+        self.username = username
+        self.changed = changed
+        self.changedBy = changedBy
+    }
+
     // MARK: - Decodable
 
     private enum CodingKeys: String, CodingKey {

@@ -29,6 +29,19 @@ public struct ScanStatus: Codable, Sendable {
     /// Available on OpenSubsonic-compatible servers.
     public let lastScan: Date?
 
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        scanning: Bool,
+        count: Int? = nil,
+        folderCount: Int? = nil,
+        lastScan: Date? = nil
+    ) {
+        self.scanning = scanning
+        self.count = count
+        self.folderCount = folderCount
+        self.lastScan = lastScan
+    }
+
     // MARK: - Decodable
 
     private enum CodingKeys: String, CodingKey {

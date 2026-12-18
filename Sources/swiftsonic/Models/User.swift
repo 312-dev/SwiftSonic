@@ -70,6 +70,45 @@ public struct User: Decodable, Sendable {
 
     // MARK: Decoding
 
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        username: String,
+        email: String? = nil,
+        scrobblingEnabled: Bool? = nil,
+        maxBitRate: Int? = nil,
+        adminRole: Bool = false,
+        settingsRole: Bool = false,
+        downloadRole: Bool = false,
+        uploadRole: Bool = false,
+        playlistRole: Bool = false,
+        coverArtRole: Bool = false,
+        commentRole: Bool = false,
+        podcastRole: Bool = false,
+        streamRole: Bool = false,
+        jukeboxRole: Bool = false,
+        shareRole: Bool = false,
+        videoConversionRole: Bool = false,
+        folder: [Int]? = nil
+    ) {
+        self.username = username
+        self.email = email
+        self.scrobblingEnabled = scrobblingEnabled
+        self.maxBitRate = maxBitRate
+        self.adminRole = adminRole
+        self.settingsRole = settingsRole
+        self.downloadRole = downloadRole
+        self.uploadRole = uploadRole
+        self.playlistRole = playlistRole
+        self.coverArtRole = coverArtRole
+        self.commentRole = commentRole
+        self.podcastRole = podcastRole
+        self.streamRole = streamRole
+        self.jukeboxRole = jukeboxRole
+        self.shareRole = shareRole
+        self.videoConversionRole = videoConversionRole
+        self.folder = folder
+    }
+
     private enum CodingKeys: String, CodingKey {
         case username, email, scrobblingEnabled, maxBitRate
         case adminRole, settingsRole, downloadRole, uploadRole

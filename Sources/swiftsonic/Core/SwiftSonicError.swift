@@ -215,6 +215,21 @@ public struct SubsonicAPIError: Error, Sendable {
     ///
     /// Does not contain authentication credentials.
     public let serverHost: String?
+
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        code: SubsonicErrorCode,
+        message: String,
+        helpURL: URL? = nil,
+        endpoint: String,
+        serverHost: String? = nil
+    ) {
+        self.code = code
+        self.message = message
+        self.helpURL = helpURL
+        self.endpoint = endpoint
+        self.serverHost = serverHost
+    }
 }
 
 // MARK: - Subsonic error codes

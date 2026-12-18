@@ -51,6 +51,17 @@ public struct SearchResult3: Decodable, Sendable {
     /// Matching songs.
     public let song: [Song]?
 
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        artist: [ArtistID3]? = nil,
+        album: [AlbumID3]? = nil,
+        song: [Song]? = nil
+    ) {
+        self.artist = artist
+        self.album = album
+        self.song = song
+    }
+
     private enum CodingKeys: String, CodingKey {
         case artist, album, song
     }

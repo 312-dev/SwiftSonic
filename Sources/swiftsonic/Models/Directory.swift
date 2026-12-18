@@ -36,4 +36,25 @@ public struct MusicDirectory: Codable, Sendable, Identifiable {
     ///
     /// Check ``Song/isDir`` on each child to distinguish directories from files.
     public let child: [Song]?
+
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        id: String,
+        parent: String? = nil,
+        name: String,
+        starred: Date? = nil,
+        userRating: Int? = nil,
+        averageRating: Double? = nil,
+        playCount: Int? = nil,
+        child: [Song]? = nil
+    ) {
+        self.id = id
+        self.parent = parent
+        self.name = name
+        self.starred = starred
+        self.userRating = userRating
+        self.averageRating = averageRating
+        self.playCount = playCount
+        self.child = child
+    }
 }

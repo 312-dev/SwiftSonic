@@ -118,4 +118,23 @@ public struct ArtistInfo: Codable, Sendable {
 
     /// Artists similar to this one.
     public let similarArtist: [ArtistID3]?
+
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        biography: String? = nil,
+        musicBrainzId: String? = nil,
+        lastFmUrl: String? = nil,
+        smallImageUrl: String? = nil,
+        mediumImageUrl: String? = nil,
+        largeImageUrl: String? = nil,
+        similarArtist: [ArtistID3]? = nil
+    ) {
+        self.biography = biography
+        self.musicBrainzId = musicBrainzId
+        self.lastFmUrl = lastFmUrl
+        self.smallImageUrl = smallImageUrl
+        self.mediumImageUrl = mediumImageUrl
+        self.largeImageUrl = largeImageUrl
+        self.similarArtist = similarArtist
+    }
 }

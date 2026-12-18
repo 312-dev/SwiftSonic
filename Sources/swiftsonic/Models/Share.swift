@@ -35,6 +35,27 @@ public struct Share: Codable, Sendable {
     /// The media items included in this share.
     public let entry: [Song]
 
+    /// Makes the model from its fields, for code that builds one without decoding a response.
+    public init(
+        id: String,
+        url: String,
+        description: String? = nil,
+        username: String,
+        created: Date,
+        expires: Date? = nil,
+        visitCount: Int,
+        entry: [Song] = []
+    ) {
+        self.id = id
+        self.url = url
+        self.description = description
+        self.username = username
+        self.created = created
+        self.expires = expires
+        self.visitCount = visitCount
+        self.entry = entry
+    }
+
     // MARK: - Decodable
 
     private enum CodingKeys: String, CodingKey {
